@@ -1,43 +1,17 @@
 use axum::{Json, extract::State, http::StatusCode};
-use serde::{Deserialize, Serialize};
-use sqlx::{AssertSqlSafe, prelude::FromRow};
+use sqlx::AssertSqlSafe;
 
 use crate::{
-    auth::{AuthUser, create_token, hash_password, verify_password},
     error::{AppError, AppResult, require},
-    handlers::users::{USER_COLUMNS, User},
+    models::{
+        auth::{
+            AuthUser, ChangePasswordInput, LoginInput, LoginResponse, UpdateMeInput, UserWithHash,
+        },
+        user::{USER_COLUMNS, User},
+    },
+    service::auth::{create_token, hash_password, verify_password},
     state::AppState,
 };
-
-#[derive(Deserialize)]
-pub struct LoginInput {
-    pub email: String,
-    pub password: String,
-}
-
-#[derive(Serialize)]
-pub struct LoginResponse {
-    pub token: String,
-    pub user: User,
-}
-
-#[derive(FromRow)]
-pub struct UserWithHash {
-    id: i64,
-    role: String,
-    password_hash: String,
-}
-
-#[derive(Deserialize)]
-pub struct UpdateMeInput {
-    pub name: String,
-}
-
-#[derive(Deserialize)]
-pub struct ChangePasswordInput {
-    pub current_password: String,
-    pub new_password: String,
-}
 
 pub async fn login(
     State(state): State<AppState>,

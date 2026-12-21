@@ -1,13 +1,11 @@
 use crate::{
     config::Config,
     error::{AppError, AppResult},
-    state::AppState,
+    models::auth::Claims,
 };
 use argon2::{Argon2, PasswordHash, PasswordHasher, PasswordVerifier};
-use axum::{extract::FromRequestParts, http::request::Parts};
 use chrono::{Duration, Utc};
-use jsonwebtoken::{DecodingKey, EncodingKey, Header, Validation, decode, encode};
-use serde::{Deserialize, Serialize};
+use jsonwebtoken::{EncodingKey, Header, encode};
 use sqlx::PgPool;
 
 const TOKEN_LIFETIME_HOURS: i64 = 24;
@@ -30,13 +28,6 @@ pub fn verify_password(password: &str, stored_hash: &str) -> bool {
 }
 
 // ----- Tokens -----
-#[derive(Debug, Serialize, Deserialize)]
-struct Claims {
-    sub: i64,
-    role: String,
-    exp: usize,
-}
-
 pub fn create_token(user_id: i64, role: &str, secret: &str) -> AppResult<String> {
     let expires = Utc::now() + Duration::hours(TOKEN_LIFETIME_HOURS);
     let claims = Claims {
@@ -49,47 +40,6 @@ pub fn create_token(user_id: i64, role: &str, secret: &str) -> AppResult<String>
         .map_err(|e| AppError::Internal(e.to_string()))?;
 
     encode(&Header::default(), &claims, &key).map_err(|e| AppError::Internal(e.to_string()))
-}
-
-pub struct AuthUser {
-    pub user_id: i64,
-    pub role: String,
-}
-
-impl AuthUser {
-    pub fn require_admin(&self) -> AppResult<()> {
-        if self.role != "admin" {
-            return Err(AppError::Forbidden);
-        }
-        Ok(())
-    }
-}
-
-impl FromRequestParts<AppState> for AuthUser {
-    type Rejection = AppError;
-
-    async fn from_request_parts(
-        parts: &mut Parts,
-        state: &AppState,
-    ) -> Result<Self, Self::Rejection> {
-        let token = parts
-            .headers
-            .get("Authorization")
-            .and_then(|val| val.to_str().ok())
-            .and_then(|val| val.strip_prefix("Bearer "))
-            .ok_or(AppError::Unauthorized)?;
-
-        let key = DecodingKey::from_secret(state.jwt_secret.as_bytes())
-            .map_err(|e| AppError::Internal(e.to_string()))?;
-
-        let token_data = decode::<Claims>(&token, &key, &Validation::default())
-            .map_err(|_| AppError::Unauthorized)?;
-
-        Ok(AuthUser {
-            user_id: token_data.claims.sub,
-            role: token_data.claims.role,
-        })
-    }
 }
 
 pub async fn create_first_admin(db: &PgPool, config: &Config) -> AppResult<()> {

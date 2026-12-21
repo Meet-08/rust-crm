@@ -3,11 +3,12 @@ use tracing_subscriber::EnvFilter;
 
 use crate::{config::Config, state::AppState};
 
-mod auth;
 mod config;
 mod error;
 mod handlers;
+mod models;
 mod routes;
+mod service;
 mod state;
 
 #[tokio::main]
@@ -35,7 +36,7 @@ async fn main() {
 
     tracing::info!("🧵 Database migrations completed");
 
-    auth::create_first_admin(&db, &config)
+    service::auth::create_first_admin(&db, &config)
         .await
         .expect("❌ Failed to create first admin");
 
