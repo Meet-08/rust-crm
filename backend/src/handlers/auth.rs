@@ -7,7 +7,7 @@ use crate::{
         auth::{
             AuthUser, ChangePasswordInput, LoginInput, LoginResponse, UpdateMeInput, UserWithHash,
         },
-        user::{USER_COLUMNS, User},
+        users::{USER_COLUMNS, User},
     },
     service::auth::{create_token, hash_password, verify_password},
     state::AppState,

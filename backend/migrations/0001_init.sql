@@ -63,7 +63,7 @@ CREATE TABLE activities (
     id BIGSERIAL PRIMARY KEY,
     title TEXT NOT NULL,
     related_to TEXT NOT NULL DEFAULT '',
-    activity_type TEXT NULL DEFAULT 'CALL' CHECK (
+    activity_type TEXT NULL DEFAULT 'Call' CHECK (
         activity_type in ('Call', 'Meeting', 'Email', 'Task')
     ),
     due_at TIMESTAMPTZ,

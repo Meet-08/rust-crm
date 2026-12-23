@@ -45,7 +45,7 @@ async fn main() {
         jwt_secret: config.jwt_secret.clone(),
     };
 
-    let app = routes::router(state);
+    let app = routes::router(state, config.static_dir);
 
     let addr = format!("0.0.0.0:{}", config.port);
     let listener = tokio::net::TcpListener::bind(&addr)

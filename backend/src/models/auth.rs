@@ -5,7 +5,7 @@ use sqlx::prelude::FromRow;
 
 use crate::{
     error::{AppError, AppResult},
-    models::user::User,
+    models::users::User,
     state::AppState,
 };
 

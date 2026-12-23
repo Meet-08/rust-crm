@@ -23,7 +23,7 @@ impl IntoResponse for AppError {
             AppError::BadRequest(msg) => (StatusCode::BAD_REQUEST, msg),
             AppError::Unauthorized => (
                 StatusCode::UNAUTHORIZED,
-                String::from("Pleasen sign in to continue"),
+                String::from("Please sign in to continue"),
             ),
             AppError::Forbidden => (
                 StatusCode::FORBIDDEN,

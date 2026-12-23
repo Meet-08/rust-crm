@@ -9,7 +9,7 @@ use crate::{
     error::{AppError, AppResult, one_of, require},
     models::{
         auth::AuthUser,
-        user::{NewUser, USER_COLUMNS, User},
+        users::{NewUser, USER_COLUMNS, User},
     },
     service::auth::hash_password,
     state::AppState,
