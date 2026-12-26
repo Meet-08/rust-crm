@@ -1,0 +1,62 @@
+server {
+    listen 80;
+    server_name _;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Compression for WASM, JS, CSS, JSON, and SVG assets
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types
+        text/plain
+        text/css
+        application/javascript
+        application/json
+        application/wasm
+        image/svg+xml;
+
+    # Container health check (independent of backend availability)
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # Reverse-proxy API requests to the runtime-configured backend URL
+    location /api/ {
+        proxy_pass ${BACKEND_URL};
+        proxy_http_version 1.1;
+        proxy_set_header Connection "";
+        proxy_set_header Host $proxy_host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_ssl_server_name on;
+        proxy_read_timeout 60s;
+    }
+
+    # Long-term caching for fingerprinted static bundles
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    location /wasm/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    # Never cache the HTML shell so new deploys take effect immediately
+    location = /index.html {
+        add_header Cache-Control "no-cache";
+    }
+
+    # SPA fallback for Dioxus client-side routing
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

@@ -1,22 +1,10 @@
 use dioxus::prelude::*;
-use serde::{Deserialize, Serialize};
 
 use crate::{
     Route,
-    api::{self, SESSION, Session, User, save_session},
+    api::{self, SESSION, Session, save_session},
+    models::{LoginInput, LoginResponse},
 };
-
-#[derive(Serialize)]
-struct LoginInput {
-    email: String,
-    password: String,
-}
-
-#[derive(Deserialize)]
-struct LoginResponse {
-    token: String,
-    user: User,
-}
 
 #[component]
 pub fn Login() -> Element {
@@ -44,7 +32,7 @@ pub fn Login() -> Element {
         spawn(async move {
             let input = LoginInput {
                 email: email().trim().to_string(),
-                password: password().trim().to_string(),
+                password: password(),
             };
 
             match api::post::<LoginInput, LoginResponse>("/api/auth/login", &input).await {
@@ -64,29 +52,47 @@ pub fn Login() -> Element {
     };
 
     rsx! {
-        div {
-            class: "center-page",
-            form {
-                class: "card login-card", onsubmit: submit,
-                h1 { "Sign in to Rust CRM" }
-                p { class:"muted",  "Enter your email and password to login."}
+        div { class: "center-page",
+            form { class: "card login-card", onsubmit: submit,
+                div { class: "login-brand",
+                    span { class: "brand-mark", aria_hidden: "true", "RC" }
+                    span { "Rust CRM" }
+                }
+                h1 { "Sign in" }
+                p { class: "muted", "Enter your email and password to access your workspace." }
 
                 if let Some(e) = error() {
-                    p { class: "error", "{e}" }
+                    div { class: "error", role: "alert", "{e}" }
                 }
 
-                label { "Email" input { r#type: "email", required: true, placeholder:"Enter your email...", value: email, oninput: move |e| email.set(e.value()) } }
-                label { "Password" input { r#type: "password", required: true, placeholder:"Enter your password...", value: password, oninput: move |e| password.set(e.value()) } }
+                label { "Email"
+                    input {
+                        r#type: "email",
+                        autocomplete: "email",
+                        required: true,
+                        placeholder: "you@company.com",
+                        value: email,
+                        oninput: move |e| email.set(e.value()),
+                    }
+                }
+                label { "Password"
+                    input {
+                        r#type: "password",
+                        autocomplete: "current-password",
+                        required: true,
+                        placeholder: "Enter your password",
+                        value: password,
+                        oninput: move |e| password.set(e.value()),
+                    }
+                }
 
                 button {
-                    class: "btn", r#type: "submit", disabled: busy(),
-                    if busy() {
-                        "Signing in..."
-                    } else {
-                        "Sign in"
-                    }
-                 }
-             }
-         }
+                    class: "btn btn-full",
+                    r#type: "submit",
+                    disabled: busy(),
+                    if busy() { "Signing in..." } else { "Sign in" }
+                }
+            }
+        }
     }
 }

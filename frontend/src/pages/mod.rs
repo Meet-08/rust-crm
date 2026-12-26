@@ -1,3 +1,9 @@
+pub mod activities;
+pub mod customers;
 pub mod dashboard;
+pub mod deals;
 pub mod leads;
 pub mod login;
+pub mod reports;
+pub mod settings;
+pub mod users;

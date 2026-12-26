@@ -1,0 +1,10 @@
+#!/bin/sh
+# Normalize BACKEND_URL before nginx runs envsubst on templates.
+# Strips any trailing slash so `proxy_pass ${BACKEND_URL};` always preserves `/api/...`.
+if [ -z "${BACKEND_URL:-}" ]; then
+    echo "ERROR: BACKEND_URL must be set (e.g. http://backend:3000 or https://api.example.com)" >&2
+    exit 1
+fi
+
+BACKEND_URL="${BACKEND_URL%/}"
+export BACKEND_URL
