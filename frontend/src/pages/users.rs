@@ -295,7 +295,12 @@ fn AddUserModal(
                                 value: role,
                                 onchange: move |e| role.set(e.value()),
                                 for item in USER_ROLES {
-                                    option { value: "{item}", "{item}" }
+                                    option {
+                                        key: "{item}",
+                                        value: "{item}",
+                                        selected: *item == role(),
+                                        "{item}"
+                                    }
                                 }
                             }
                         }

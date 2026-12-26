@@ -225,9 +225,14 @@ pub fn Deals() -> Element {
                     aria_label: "Filter by stage",
                     value: stage_filter,
                     onchange: move |e| stage_filter.set(e.value()),
-                    option { value: "", "All stages" }
+                    option { value: "", selected: stage_filter().is_empty(), "All stages" }
                     for st in DEAL_STAGES {
-                        option { value: "{st}", "{st}" }
+                        option {
+                            key: "{st}",
+                            value: "{st}",
+                            selected: *st == stage_filter(),
+                            "{st}"
+                        }
                     }
                 }
             }
@@ -451,7 +456,12 @@ pub fn Deals() -> Element {
                                                         value: "{deal.stage}",
                                                         onchange: move |e| change_stage.call((d_stage.clone(), e.value())),
                                                         for st in DEAL_PIPELINE_ORDER {
-                                                            option { value: "{st}", "{st}" }
+                                                            option {
+                                                                key: "{st}",
+                                                                value: "{st}",
+                                                                selected: *st == deal.stage,
+                                                                "{st}"
+                                                            }
                                                         }
                                                     }
                                                 }
@@ -695,7 +705,7 @@ fn DealFormModal(
                             class: "select",
                             value: customer_id,
                             onchange: move |e| customer_id.set(e.value()),
-                            option { value: "", "No customer linked" }
+                            option { value: "", selected: customer_id().is_empty(), "No customer linked" }
                             for c in customers {
                                 {
                                     let label = if c.company.is_empty() {
@@ -703,8 +713,14 @@ fn DealFormModal(
                                     } else {
                                         format!("{} ({})", c.name, c.company)
                                     };
+                                    let is_selected = customer_id() == c.id.to_string();
                                     rsx! {
-                                        option { value: "{c.id}", "{label}" }
+                                        option {
+                                            key: "{c.id}",
+                                            value: "{c.id}",
+                                            selected: is_selected,
+                                            "{label}"
+                                        }
                                     }
                                 }
                             }

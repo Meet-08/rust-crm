@@ -164,9 +164,14 @@ pub fn Leads() -> Element {
                     aria_label: "Filter by stage",
                     value: stage_filter,
                     onchange: move |e| stage_filter.set(e.value()),
-                    option { value: "", "All stages" }
+                    option { value: "", selected: stage_filter().is_empty(), "All stages" }
                     for st in LEAD_STAGES {
-                        option { value: "{st}", "{st}" }
+                        option {
+                            key: "{st}",
+                            value: "{st}",
+                            selected: *st == stage_filter(),
+                            "{st}"
+                        }
                     }
                 }
                 select {
@@ -174,9 +179,14 @@ pub fn Leads() -> Element {
                     aria_label: "Filter by status",
                     value: status_filter,
                     onchange: move |e| status_filter.set(e.value()),
-                    option { value: "", "All statuses" }
+                    option { value: "", selected: status_filter().is_empty(), "All statuses" }
                     for s in LEAD_STATUSES {
-                        option { value: "{s}", "{s}" }
+                        option {
+                            key: "{s}",
+                            value: "{s}",
+                            selected: *s == status_filter(),
+                            "{s}"
+                        }
                     }
                 }
             }
@@ -530,7 +540,12 @@ fn LeadFormModal(
                             value: source,
                             onchange: move |e| source.set(e.value()),
                             for item in LEAD_SOURCES {
-                                option { value: "{item}", "{item}" }
+                                option {
+                                    key: "{item}",
+                                    value: "{item}",
+                                    selected: *item == source(),
+                                    "{item}"
+                                }
                             }
                         }
                     }
@@ -540,7 +555,12 @@ fn LeadFormModal(
                             value: stage,
                             onchange: move |e| stage.set(e.value()),
                             for item in LEAD_STAGES {
-                                option { value: "{item}", "{item}" }
+                                option {
+                                    key: "{item}",
+                                    value: "{item}",
+                                    selected: *item == stage(),
+                                    "{item}"
+                                }
                             }
                         }
                     }
@@ -550,7 +570,12 @@ fn LeadFormModal(
                             value: status,
                             onchange: move |e| status.set(e.value()),
                             for item in LEAD_STATUSES {
-                                option { value: "{item}", "{item}" }
+                                option {
+                                    key: "{item}",
+                                    value: "{item}",
+                                    selected: *item == status(),
+                                    "{item}"
+                                }
                             }
                         }
                     }

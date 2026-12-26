@@ -162,9 +162,14 @@ pub fn Activities() -> Element {
                     aria_label: "Filter by status",
                     value: status_filter,
                     onchange: move |e| status_filter.set(e.value()),
-                    option { value: "", "All statuses" }
+                    option { value: "", selected: status_filter().is_empty(), "All statuses" }
                     for s in ACTIVITY_STATUSES {
-                        option { value: "{s}", "{s}" }
+                        option {
+                            key: "{s}",
+                            value: "{s}",
+                            selected: *s == status_filter(),
+                            "{s}"
+                        }
                     }
                 }
                 select {
@@ -172,9 +177,14 @@ pub fn Activities() -> Element {
                     aria_label: "Filter by type",
                     value: type_filter,
                     onchange: move |e| type_filter.set(e.value()),
-                    option { value: "", "All types" }
+                    option { value: "", selected: type_filter().is_empty(), "All types" }
                     for t in ACTIVITY_TYPES {
-                        option { value: "{t}", "{t}" }
+                        option {
+                            key: "{t}",
+                            value: "{t}",
+                            selected: *t == type_filter(),
+                            "{t}"
+                        }
                     }
                 }
             }
@@ -531,7 +541,12 @@ fn ActivityFormModal(
                             value: activity_type,
                             onchange: move |e| activity_type.set(e.value()),
                             for item in ACTIVITY_TYPES {
-                                option { value: "{item}", "{item}" }
+                                option {
+                                    key: "{item}",
+                                    value: "{item}",
+                                    selected: *item == activity_type(),
+                                    "{item}"
+                                }
                             }
                         }
                     }
@@ -549,7 +564,12 @@ fn ActivityFormModal(
                             value: status,
                             onchange: move |e| status.set(e.value()),
                             for item in ACTIVITY_STATUSES {
-                                option { value: "{item}", "{item}" }
+                                option {
+                                    key: "{item}",
+                                    value: "{item}",
+                                    selected: *item == status(),
+                                    "{item}"
+                                }
                             }
                         }
                     }
