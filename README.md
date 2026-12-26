@@ -1,10 +1,6 @@
 # Rust CRM
 
-A full-stack CRM application built with **Rust** — an **Axum + SQLx + PostgreSQL** backend and a **Dioxus 0.7 (WebAssembly)** frontend — packaged with multi-stage Dockerfiles and Docker Compose for one-command deployment.
-
-All monetary values are formatted in **INR (`₹`)** using the Indian numbering system (`₹1,25,00,000`, compact `₹45k` / `₹12.5L` / `₹1.6Cr`).
-
----
+## A full-stack CRM application built with **Rust** — an **Axum + SQLx + PostgreSQL** backend and a **Dioxus 0.7 (WebAssembly)** frontend — packaged with multi-stage Dockerfiles and Docker Compose for one-command deployment.
 
 ## Features
 
@@ -21,11 +17,11 @@ All monetary values are formatted in **INR (`₹`)** using the Indian numbering 
 
 ## Tech Stack
 
-| Layer | Technologies |
-| --- | --- |
-| **Backend** | Rust (Edition 2024), Axum 0.8, SQLx 0.9 (`tls-rustls-ring-webpki`), PostgreSQL 16, Tokio, Argon2, JWT (`jsonwebtoken`), `tower-http`, `tracing` |
-| **Frontend** | Rust (Edition 2024), Dioxus 0.7 (WASM + Router), `gloo-net`, `gloo-storage`, `gloo-timers`, Chrono, Serde |
-| **Deployment** | Multi-stage Dockerfiles (`cargo-chef`, `debian:bookworm-slim`, `nginx:1.27-alpine`), Docker Compose |
+| Layer          | Technologies                                                                                                                                    |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Backend**    | Rust (Edition 2024), Axum 0.8, SQLx 0.9 (`tls-rustls-ring-webpki`), PostgreSQL 16, Tokio, Argon2, JWT (`jsonwebtoken`), `tower-http`, `tracing` |
+| **Frontend**   | Rust (Edition 2024), Dioxus 0.7 (WASM + Router), `gloo-net`, `gloo-storage`, `gloo-timers`, Chrono, Serde                                       |
+| **Deployment** | Multi-stage Dockerfiles (`cargo-chef`, `debian:bookworm-slim`, `nginx:1.27-alpine`), Docker Compose                                             |
 
 ---
 
@@ -79,10 +75,9 @@ rust-crm/
    docker compose up --build
    ```
 
-   *(If you already have a `backend/.env`, you can reuse it directly with `docker compose --env-file backend/.env up --build`.)*
+   _(If you already have a `backend/.env`, you can reuse it directly with `docker compose --env-file backend/.env up --build`.)_
 
 3. Open the app:
-
    - **Frontend**: `http://localhost:8080`
    - **Backend health**: `http://localhost:3000/api/health`
    - **PostgreSQL**: `localhost:5436`
@@ -135,29 +130,29 @@ cd backend && cargo run
 cd frontend && dx serve --platform web
 ```
 
-*(Alternatively, build the frontend into static files and set `STATIC_DIR` on the backend to serve both from a single process.)*
+_(Alternatively, build the frontend into static files and set `STATIC_DIR` on the backend to serve both from a single process.)_
 
 ---
 
 ## Environment Variables
 
-| Variable | Required | Default | Description |
-| --- | --- | --- | --- |
-| `POSTGRES_USER` | No | `crm` | PostgreSQL username |
-| `POSTGRES_PASSWORD` | **Yes** | — | PostgreSQL password (avoid unescaped URL-special characters in Compose) |
-| `POSTGRES_DB` | No | `crm` | PostgreSQL database name |
-| `POSTGRES_PORT` | No | `5436` | Host port mapped to PostgreSQL `5432` |
-| `DATABASE_URL` | Standalone backend | — | Full PostgreSQL connection string (auto-built as `@db:5432` in root Compose) |
-| `JWT_SECRET` | **Yes** | — | Secret key used to sign/verify JWT tokens |
-| `ADMIN_NAME` | No | `Admin` | Name of the initial admin account |
-| `ADMIN_EMAIL` | **Yes** | — | Email of the initial admin account |
-| `ADMIN_PASSWORD` | **Yes** | — | Password of the initial admin account |
-| `PORT` | No | `3000` | Backend listen port inside container/process |
-| `BACKEND_PORT` | No | `3000` | Host port mapped to backend |
-| `FRONTEND_PORT` | No | `8080` | Host port mapped to frontend |
-| `BACKEND_URL` | No | `http://backend:3000` | Upstream API URL proxied by Nginx for `/api/` |
-| `STATIC_DIR` | No | unset | Optional directory for serving SPA assets directly from Axum |
-| `RUST_LOG` | No | `info` | Tracing log filter |
+| Variable            | Required           | Default               | Description                                                                  |
+| ------------------- | ------------------ | --------------------- | ---------------------------------------------------------------------------- |
+| `POSTGRES_USER`     | No                 | `crm`                 | PostgreSQL username                                                          |
+| `POSTGRES_PASSWORD` | **Yes**            | —                     | PostgreSQL password (avoid unescaped URL-special characters in Compose)      |
+| `POSTGRES_DB`       | No                 | `crm`                 | PostgreSQL database name                                                     |
+| `POSTGRES_PORT`     | No                 | `5436`                | Host port mapped to PostgreSQL `5432`                                        |
+| `DATABASE_URL`      | Standalone backend | —                     | Full PostgreSQL connection string (auto-built as `@db:5432` in root Compose) |
+| `JWT_SECRET`        | **Yes**            | —                     | Secret key used to sign/verify JWT tokens                                    |
+| `ADMIN_NAME`        | No                 | `Admin`               | Name of the initial admin account                                            |
+| `ADMIN_EMAIL`       | **Yes**            | —                     | Email of the initial admin account                                           |
+| `ADMIN_PASSWORD`    | **Yes**            | —                     | Password of the initial admin account                                        |
+| `PORT`              | No                 | `3000`                | Backend listen port inside container/process                                 |
+| `BACKEND_PORT`      | No                 | `3000`                | Host port mapped to backend                                                  |
+| `FRONTEND_PORT`     | No                 | `8080`                | Host port mapped to frontend                                                 |
+| `BACKEND_URL`       | No                 | `http://backend:3000` | Upstream API URL proxied by Nginx for `/api/`                                |
+| `STATIC_DIR`        | No                 | unset                 | Optional directory for serving SPA assets directly from Axum                 |
+| `RUST_LOG`          | No                 | `info`                | Tracing log filter                                                           |
 
 ---
 
@@ -165,17 +160,17 @@ cd frontend && dx serve --platform web
 
 All endpoints are mounted under `/api`:
 
-| Group | Endpoints |
-| --- | --- |
-| **Health** | `GET /health` |
-| **Auth** | `POST /auth/login`, `GET /auth/me`, `PUT /auth/me`, `PUT /auth/password` |
-| **Users** | `GET /users`, `POST /users` *(admin)*, `DELETE /users/{id}` *(admin)* |
-| **Dashboard** | `GET /dashboard` |
-| **Leads** | `GET /leads`, `POST /leads`, `GET /leads/{id}`, `PUT /leads/{id}`, `DELETE /leads/{id}`, `PUT /leads/{id}/convert` |
-| **Customers** | `GET /customers`, `POST /customers`, `GET /customers/{id}`, `PUT /customers/{id}`, `DELETE /customers/{id}` |
-| **Deals** | `GET /deals`, `POST /deals`, `GET /deals/{id}`, `PUT /deals/{id}`, `DELETE /deals/{id}` |
+| Group          | Endpoints                                                                                                                                         |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Health**     | `GET /health`                                                                                                                                     |
+| **Auth**       | `POST /auth/login`, `GET /auth/me`, `PUT /auth/me`, `PUT /auth/password`                                                                          |
+| **Users**      | `GET /users`, `POST /users` _(admin)_, `DELETE /users/{id}` _(admin)_                                                                             |
+| **Dashboard**  | `GET /dashboard`                                                                                                                                  |
+| **Leads**      | `GET /leads`, `POST /leads`, `GET /leads/{id}`, `PUT /leads/{id}`, `DELETE /leads/{id}`, `PUT /leads/{id}/convert`                                |
+| **Customers**  | `GET /customers`, `POST /customers`, `GET /customers/{id}`, `PUT /customers/{id}`, `DELETE /customers/{id}`                                       |
+| **Deals**      | `GET /deals`, `POST /deals`, `GET /deals/{id}`, `PUT /deals/{id}`, `DELETE /deals/{id}`                                                           |
 | **Activities** | `GET /activities`, `POST /activities`, `GET /activities/{id}`, `PUT /activities/{id}`, `DELETE /activities/{id}`, `PUT /activities/{id}/complete` |
-| **Reports** | `GET /reports`, `POST /reports`, `GET /reports/{id}`, `GET /reports/{id}/csv` |
+| **Reports**    | `GET /reports`, `POST /reports`, `GET /reports/{id}`, `GET /reports/{id}/csv`                                                                     |
 
 ---
 
